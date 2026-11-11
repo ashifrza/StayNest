@@ -1,7 +1,11 @@
 <% layout("/layouts/boilerplate") %>
     <h3>Create A New Listing</h3>
     <form action="/listings" method="post">
-        <input name="listing[title]" type="text" placeholder="enter title">
+        <div>
+          <label for="title" class="form-label">Title</label>
+        <input name="listing[title]" type="text" placeholder="enter title" class="form-control">  
+        </div>
+
         <br><br>
         <textarea name="listing[description]" placeholder="enter Description"></textarea>
         <br><br>

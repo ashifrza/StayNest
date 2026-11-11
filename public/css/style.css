@@ -1,7 +1,6 @@
-/* body {
-    background-color: yellow;
-    
-} */
+body {
+    font-family: system-ui, -apple-system,  'Segoe UI',  'Open Sans', 'Helvetica Neue', sans-serif !important;   
+}
 
 .navbar {
     min-height: 5rem;
@@ -93,4 +92,20 @@
     border-radius: 1rem !important;
     width:  100% !important;
     object-fit: cover !important;
+}
+
+.listing-link {
+    text-decoration: none;
+}
+
+
+/* Card Effect */
+
+.card-img-overlay {
+    opacity: 0;
+}
+
+.card-img-overlay:hover {
+    opacity: 0.1;
+    background-color: #f8f9fa;
 }
