@@ -1,5 +1,12 @@
 body {
-    font-family: system-ui, -apple-system,  'Segoe UI',  'Open Sans', 'Helvetica Neue', sans-serif !important;   
+    font-family: system-ui, -apple-system,  'Segoe UI',  'Open Sans', 'Helvetica Neue', sans-serif !important; 
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;  
+}
+
+.container {
+    flex: 1;
 }
 
 .navbar {
@@ -108,4 +115,27 @@ body {
 .card-img-overlay:hover {
     opacity: 0.1;
     background-color: #f8f9fa;
+}
+
+.add-btn {
+    background-color: #fe424d !important;
+    border: none !important;
+}
+
+.edit-btn {
+    background-color: #fe424d !important;
+    border: none !important;
+}
+
+.show-img {
+    height: 30vh;
+}
+
+.show-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.show-actions form {
+    margin: 0;
 }
