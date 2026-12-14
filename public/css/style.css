@@ -25,9 +25,28 @@ body {
     column-gap: 0.5rem;
 }
 
-.fa-airbnb {
+.staynext-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
     color: #fe424d;
-    font-size: 2rem;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 1.65rem;
+    font-weight: 750;
+    letter-spacing: -0.07em;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.staynext-brand:hover,
+.staynext-brand:focus {
+    color: #e8323e;
+}
+
+.staynext-brand-icon {
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 auto;
 }
 
 .nav-link {
