@@ -3,34 +3,44 @@
     <div class="col-8 offset-2">
       <br><br>
       <h3>Create A New Listing</h3>
-      <form action="/listings" method="post">
+      <% if (validationErrors.length) { %>
+        <div class="alert alert-danger" role="alert">
+          <p class="mb-1">Please correct the following errors:</p>
+          <ul class="mb-0">
+            <% validationErrors.forEach((error) => { %>
+              <li><%= error.message %></li>
+            <% }) %>
+          </ul>
+        </div>
+      <% } %>
+      <form action="/listings" method="post" novalidate class="needs-validation <%= validationErrors.length ? 'was-validated' : '' %>">
         <div class="mb-3">
           <label for="title" class="form-label">Title</label>
-          <input name="listing[title]" type="text" placeholder=" Your Hotels, villa, resort... " class="form-control" />
+          <input id="title" name="listing[title]" value="<%= listing.title || '' %>" type="text" placeholder=" Your Hotels, villa, resort... " class="form-control" required />
         </div>
 
         <div class="mb-3">
           <label for="description" class="form-label">Description</label>
-          <textarea name="listing[description]" placeholder="A luxury Villa with a 400Sq Ft with a top roof SwimingPool" class="form-control"></textarea>
+          <textarea id="description" name="listing[description]" placeholder="A luxury Villa with a 400Sq Ft with a top roof SwimingPool" class="form-control"><%= listing.description || '' %></textarea>
         </div>
         <div class="mb-3">
           <label for="image" class="form-label">Image Link</label>
-          <input name="listing[image]" type="text" placeholder="enter image url/link" class="form-control" />
+          <input id="image" name="listing[image]" value="<%= listing.image || '' %>" type="text" placeholder="enter image url/link" class="form-control" />
         </div>
         <div class="row">
           <div class="mb-3 col-md-4">
           <label for="price" class="form-label">Price</label>
-          <input name="listing[price]" type="number" placeholder="999" class="form-control" />
+          <input id="price" name="listing[price]" value="<%= listing.price || '' %>" type="number" placeholder="999" class="form-control" required />
         </div>
         <div class="mb-3 col-md-8">
           <label for="country" class="form-label">Country</label>
-          <input name="listing[country]" type="text" placeholder="India" class="form-control" />
+          <input id="country" name="listing[country]" value="<%= listing.country || '' %>" type="text" placeholder="India" class="form-control" required />
         </div>
         </div>
         
         <div class="mb-3">
           <label for="location" class="form-label">Location</label>
-          <input name="listing[location]" type="text" placeholder="Jaipur" class="form-control" />
+          <input id="location" name="listing[location]" value="<%= listing.location || '' %>" type="text" placeholder="Jaipur" class="form-control" required />
         </div>
         <br />
         <button type="submit" class="btn btn-dark add-btn">Add</button>

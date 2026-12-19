@@ -40,7 +40,7 @@ app.get("/listings", async (req, res) => {
 
 //new Routes+++++++++++++++++++++++++++++++++++++++++++
 app.get("/listings/new", (req, res) => {
-    res.render("listings/new.ejs");
+    res.render("listings/new.ejs", { listing: {}, validationErrors: [] });
 })
 
 //show Routes++++++++++++++++++++++++++++++++++++++++++
@@ -53,9 +53,20 @@ app.get("/listings/:id", async (req, res) => {
 //create Routes++++++++++++++++++++++++++++++++++++++++
 app.post("/listings", async (req, res) => {
     // let {title, description, image, price , location, country} = req.body
-    const newListing = new Listing(req.body.listing);
-    await newListing.save();
-    res.redirect("/listings")
+    const newListing = new Listing(req.body.listing || {});
+    try {
+        await newListing.save();
+        res.redirect("/listings");
+    } catch (error) {
+        if (!(error instanceof mongoose.Error.ValidationError)) {
+            throw error;
+        }
+
+        res.status(400).render("listings/new.ejs", {
+            listing: req.body.listing || {},
+            validationErrors: Object.values(error.errors),
+        });
+    }
 });
 
 //edit Routes++++++++++++++++++++++++++++++++++++++++++
