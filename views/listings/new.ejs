@@ -17,6 +17,7 @@
         <div class="mb-3">
           <label for="title" class="form-label">Title</label>
           <input id="title" name="listing[title]" value="<%= listing.title || '' %>" type="text" placeholder=" Your Hotels, villa, resort... " class="form-control" required />
+          <div class="valid-feedback">Tittle Perfect</div>
         </div>
 
         <div class="mb-3">
@@ -31,6 +32,7 @@
           <div class="mb-3 col-md-4">
           <label for="price" class="form-label">Price</label>
           <input id="price" name="listing[price]" value="<%= listing.price || '' %>" type="number" placeholder="999" class="form-control" required />
+          <div class="invalid-feedback">Enter Valid Price</div>
         </div>
         <div class="mb-3 col-md-8">
           <label for="country" class="form-label">Country</label>
