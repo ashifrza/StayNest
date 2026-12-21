@@ -51,7 +51,7 @@ app.get("/listings/:id", async (req, res) => {
 });
 
 //create Routes++++++++++++++++++++++++++++++++++++++++
-app.post("/listings", async (req, res) => {
+app.post("/listings", async (req, res, next) => {
     // let {title, description, image, price , location, country} = req.body
     const newListing = new Listing(req.body.listing || {});
     try {
@@ -59,6 +59,7 @@ app.post("/listings", async (req, res) => {
         res.redirect("/listings");
     } catch (error) {
         if (!(error instanceof mongoose.Error.ValidationError)) {
+            next(error)
             throw error;
         }
 
@@ -73,15 +74,27 @@ app.post("/listings", async (req, res) => {
 app.get("/listings/:id/edit", async (req, res) => {
     let { id } = req.params;
     const listing = await Listing.findById(id);
-    res.render("listings/edit.ejs", { listing })
+    res.render("listings/edit.ejs", { listing, validationErrors: [] })
 });
 
 
 //update Routes++++++++++++++++++++++++++++++++++++++++
 app.post("/listings/:id", async (req, res) => {
     let { id } = req.params;
-    await Listing.findByIdAndUpdate(id, req.body.listing, { runValidators: true });
-    res.redirect(`/listings/${id}`);
+    const updatedListing = req.body.listing || {};
+    try {
+        await Listing.findByIdAndUpdate(id, updatedListing, { runValidators: true });
+        res.redirect(`/listings/${id}`);
+    } catch (error) {
+        if (!(error instanceof mongoose.Error.ValidationError)) {
+            throw error;
+        }
+
+        res.status(400).render("listings/edit.ejs", {
+            listing: { ...updatedListing, _id: id },
+            validationErrors: Object.values(error.errors),
+        });
+    }
 });
 
 //delete Routes+++++++++++++++++++++++++++++++++++++++++
@@ -91,10 +104,6 @@ app.delete("/listings/:id", async (req, res) => {
     console.log(deletedListing);
     res.redirect("/listings");
 });
-
-
-
-
 
 
 
@@ -113,6 +122,10 @@ app.delete("/listings/:id", async (req, res) => {
 //     res.send("Successful Testing")
 // })
 
+//middleware+++++++++++++++++++++++++++++++++++
+app.use((err, req, res, next) => {
+    res.send("Something went wrong")
+});
 
 
 

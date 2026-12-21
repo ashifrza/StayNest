@@ -17,16 +17,17 @@
         <div class="mb-3">
           <label for="title" class="form-label">Title</label>
           <input id="title" name="listing[title]" value="<%= listing.title || '' %>" type="text" placeholder=" Your Hotels, villa, resort... " class="form-control" required />
-          <div class="valid-feedback">Tittle Perfect</div>
+          <div class="valid-feedback">Perfect Tittle! </div>
         </div>
 
         <div class="mb-3">
           <label for="description" class="form-label">Description</label>
-          <textarea id="description" name="listing[description]" placeholder="A luxury Villa with a 400Sq Ft with a top roof SwimingPool" class="form-control"><%= listing.description || '' %></textarea>
+          <textarea id="description" name="listing[description]" placeholder="A luxury Villa with a 400Sq Ft with a top roof SwimingPool" class="form-control" required ><%= listing.description || '' %></textarea>
+          <div class="invalid-feedback">Please enter short description</div>
         </div>
         <div class="mb-3">
           <label for="image" class="form-label">Image Link</label>
-          <input id="image" name="listing[image]" value="<%= listing.image || '' %>" type="text" placeholder="enter image url/link" class="form-control" />
+          <input id="image" name="listing[image]" value="<%= listing.image || '' %>" type="text" placeholder="enter image url/link" class="form-control" required />
         </div>
         <div class="row">
           <div class="mb-3 col-md-4">
@@ -38,11 +39,13 @@
           <label for="country" class="form-label">Country</label>
           <input id="country" name="listing[country]" value="<%= listing.country || '' %>" type="text" placeholder="India" class="form-control" required />
         </div>
+        <div class="invalid-feedback">Please enter Country Name</div>
         </div>
         
         <div class="mb-3">
           <label for="location" class="form-label">Location</label>
           <input id="location" name="listing[location]" value="<%= listing.location || '' %>" type="text" placeholder="Jaipur" class="form-control" required />
+          <div class="invalid-feedback">Please enter the Location</div>
         </div>
         <br />
         <button type="submit" class="btn btn-dark add-btn">Add</button>
