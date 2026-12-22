@@ -7,19 +7,26 @@ const Listing = require("./models/listing")
 const path = require("path");
 const MONGO_URL = "mongodb://127.0.0.1:27017/StayNest";
 const ejsMate = require("ejs-mate");
+const wrapAsync = require("./utils/wrapAysnc.js");
+const ExpressError = require("./utils/expressError.js")
 
-main()
-    .then(() => {
-        console.log("connected to DB");
-    })
-    .catch((err) => {
-        console.log(err);
-    });
 
 
 async function main() {
     await mongoose.connect(MONGO_URL);
 }
+
+main()
+    .then(() => {
+        console.log("connected to DB");
+        app.listen(port, () => {
+            console.log(`listening to port ${port}`);
+        });
+    })
+    .catch((err) => {
+        console.error("Failed to start server:", err);
+        process.exitCode = 1;
+    });
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
@@ -33,10 +40,10 @@ app.get("/", (req, res) => {
 });
 
 //index Route+++++++++++++++++++++++++++++++++++++++++
-app.get("/listings", async (req, res) => {
+app.get("/listings", wrapAsync(async (req, res) => {
     const allListings = await Listing.find({});
     res.render("listings/index", { allListings });
-});
+}));
 
 //new Routes+++++++++++++++++++++++++++++++++++++++++++
 app.get("/listings/new", (req, res) => {
@@ -44,14 +51,14 @@ app.get("/listings/new", (req, res) => {
 })
 
 //show Routes++++++++++++++++++++++++++++++++++++++++++
-app.get("/listings/:id", async (req, res) => {
+app.get("/listings/:id", wrapAsync(async (req, res) => {
     let { id } = req.params;
     const listing = await Listing.findById(id);
     res.render("listings/show", { listing });
-});
+}));
 
 //create Routes++++++++++++++++++++++++++++++++++++++++
-app.post("/listings", async (req, res, next) => {
+app.post("/listings", wrapAsync(async (req, res, next) => {
     // let {title, description, image, price , location, country} = req.body
     const newListing = new Listing(req.body.listing || {});
     try {
@@ -60,26 +67,25 @@ app.post("/listings", async (req, res, next) => {
     } catch (error) {
         if (!(error instanceof mongoose.Error.ValidationError)) {
             next(error)
-            throw error;
+        } else {
+            res.status(400).render("listings/new.ejs", {
+                listing: req.body.listing || {},
+                validationErrors: Object.values(error.errors),
+            });
         }
-
-        res.status(400).render("listings/new.ejs", {
-            listing: req.body.listing || {},
-            validationErrors: Object.values(error.errors),
-        });
     }
-});
+}));
 
 //edit Routes++++++++++++++++++++++++++++++++++++++++++
-app.get("/listings/:id/edit", async (req, res) => {
+app.get("/listings/:id/edit", wrapAsync(async (req, res) => {
     let { id } = req.params;
     const listing = await Listing.findById(id);
     res.render("listings/edit.ejs", { listing, validationErrors: [] })
-});
+}));
 
 
 //update Routes++++++++++++++++++++++++++++++++++++++++
-app.post("/listings/:id", async (req, res) => {
+app.post("/listings/:id", wrapAsync(async (req, res) => {
     let { id } = req.params;
     const updatedListing = req.body.listing || {};
     try {
@@ -95,15 +101,15 @@ app.post("/listings/:id", async (req, res) => {
             validationErrors: Object.values(error.errors),
         });
     }
-});
+}));
 
 //delete Routes+++++++++++++++++++++++++++++++++++++++++
-app.delete("/listings/:id", async (req, res) => {
+app.delete("/listings/:id", wrapAsync(async (req, res) => {
     let { id } = req.params;
     let deletedListing = await Listing.findByIdAndDelete(id);
     console.log(deletedListing);
     res.redirect("/listings");
-});
+}));
 
 
 
@@ -122,13 +128,18 @@ app.delete("/listings/:id", async (req, res) => {
 //     res.send("Successful Testing")
 // })
 
+
+app.use((req, res, next) => {
+    next(new ExpressError(404, "Page not Found!"));
+})
+
 //middleware+++++++++++++++++++++++++++++++++++
 app.use((err, req, res, next) => {
-    res.send("Something went wrong")
-});
-
-
-
-app.listen(port, () => {
-    console.log(`listening to port ${port}`);
+    const statusCode = err.statusCode || 500;
+    const message = err.message || "Something went wrong";
+    console.error(err);
+    res.status(statusCode).render("error.ejs", {
+        statusCode,
+        message,
+    });
 });
