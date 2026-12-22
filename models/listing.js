@@ -1,10 +1,15 @@
 const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 
+const listingNamePattern = /^[\p{Lu}][\p{L}\p{M}\d]*(?:[ '&’.,()-]+[\p{L}\p{M}\d]+)*$/u;
+
 const listingSchema = new Schema({
     title: {
         type: String,
-        required: true,
+        required: [true, "Title is required."],
+        trim: true,
+        minlength: [3, "Title must be at least 3 characters long."],
+        match: [listingNamePattern, "Title must start with a capital letter and use valid name characters."],
     },
     description: String,
     image: {
@@ -14,15 +19,26 @@ const listingSchema = new Schema({
     },
     price: {
         type: Number,
-        required: true,
+        required: [true, "Price is required."],
+        min: [1, "Price must be greater than 0."],
+        validate: {
+            validator: (value) => value == null || Number.isFinite(value),
+            message: "Price must be a valid number.",
+        },
     },
     location: {
         type: String,
-        required: true,
+        required: [true, "Location is required."],
+        trim: true,
+        minlength: [2, "Location must be at least 2 characters long."],
+        match: [listingNamePattern, "Location must start with a capital letter and use valid name characters."],
     },
     country: {
         type: String,
-        required: true,
+        required: [true, "Country is required."],
+        trim: true,
+        minlength: [2, "Country must be at least 2 characters long."],
+        match: [listingNamePattern, "Country must start with a capital letter and use valid name characters."],
     },
 });
 
