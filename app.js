@@ -8,7 +8,8 @@ const path = require("path");
 const MONGO_URL = "mongodb://127.0.0.1:27017/StayNest";
 const ejsMate = require("ejs-mate");
 const wrapAsync = require("./utils/wrapAysnc.js");
-const ExpressError = require("./utils/expressError.js")
+const ExpressError = require("./utils/expressError.js");
+const { listingSchema } = require("./schema.js")
 
 
 
@@ -39,6 +40,25 @@ app.get("/", (req, res) => {
     res.send("hey Im Root");
 });
 
+const validateListing = (req, res, next) => {
+    const { error } = listingSchema.validate(req.body, { abortEarly: false });
+    if (error) {
+        const validationErrors = error.details;
+        const listing = req.body.listing || {};
+        if (req.params.id) {
+            return res.status(400).render("listings/edit.ejs", {
+                listing: { ...listing, _id: req.params.id },
+                validationErrors,
+            });
+        }
+        return res.status(400).render("listings/new.ejs", {
+            listing,
+            validationErrors,
+        });
+    }
+    next();
+};
+
 //index Route+++++++++++++++++++++++++++++++++++++++++
 app.get("/listings", wrapAsync(async (req, res) => {
     const allListings = await Listing.find({});
@@ -58,7 +78,7 @@ app.get("/listings/:id", wrapAsync(async (req, res) => {
 }));
 
 //create Routes++++++++++++++++++++++++++++++++++++++++
-app.post("/listings", wrapAsync(async (req, res, next) => {
+app.post("/listings", validateListing, wrapAsync(async (req, res, next) => {
     // let {title, description, image, price , location, country} = req.body
     const newListing = new Listing(req.body.listing || {});
     try {
@@ -85,7 +105,7 @@ app.get("/listings/:id/edit", wrapAsync(async (req, res) => {
 
 
 //update Routes++++++++++++++++++++++++++++++++++++++++
-app.post("/listings/:id", wrapAsync(async (req, res) => {
+app.post("/listings/:id", validateListing, wrapAsync(async (req, res) => {
     let { id } = req.params;
     const updatedListing = req.body.listing || {};
     try {
@@ -110,7 +130,6 @@ app.delete("/listings/:id", wrapAsync(async (req, res) => {
     console.log(deletedListing);
     res.redirect("/listings");
 }));
-
 
 
 
